@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>동작구 알바 지도 (완성)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<style>
+html, body {margin:0;padding:0;height:100%;font-family:Arial,sans-serif;}
+#map {width:100%;height:100vh;}
+.topbar {position:absolute;top:10px;left:10px;z-index:1000;background:white;padding:10px 14px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.2);font-weight:bold;}
+.info {font-size:14px;line-height:1.5;}
+.title {font-size:17px;font-weight:bold;margin-bottom:8px;}
+.contract-o {color:green;font-weight:bold;}
+.contract-x {color:red;font-weight:bold;}
+
+.profile-panel{
+position:absolute;
+top:10px;
+right:10px;
+z-index:1000;
+width:280px;
+background:white;
+border-radius:16px;
+padding:16px;
+box-shadow:0 4px 16px rgba(0,0,0,0.2);
+}
+.profile-header{
+text-align:center;
+margin-bottom:12px;
+}
+.avatar{
+width:70px;
+height:70px;
+border-radius:50%;
+background:#e9ecef;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:30px;
+margin:0 auto 8px;
+}
+.record{
+padding:8px 0;
+border-bottom:1px solid #eee;
+font-size:13px;
+}
+
+</style>
+</head>
+<body>
+<div class="topbar">📍 동작구 알바 정보 맵 (완성)</div>
+<div id="map"></div>
+
+<div class="profile-panel">
+  <div class="profile-header">
+    <div class="avatar">👤</div>
+    <div><b>청소년 알바 이력</b></div>
+    <div style="font-size:12px;color:#666;">총 5개 근무지 경험</div>
+  </div>
+
+  <div class="record"><b>건강 온누리약국</b><br>
+  시간 준수율: 100%<br>
+  무단 결근: 0회<br>
+  근무 태도: ★★★★☆<br>
+  재고용 의사: O</div>
+
+  <div class="record"><b>복호두 동작구청점</b><br>
+  시간 준수율: 98%<br>
+  무단 결근: 0회<br>
+  근무 태도: ★★★★★<br>
+  재고용 의사: O</div>
+
+  <div class="record"><b>맥도날드 숭실대점</b><br>
+  시간 준수율: 100%<br>
+  무단 결근: 0회<br>
+  근무 태도: ★★★★☆<br>
+  재고용 의사: O</div>
+
+  <div class="record"><b>올리브영 숭실대입구역점</b><br>
+  시간 준수율: 92%<br>
+  무단 결근: 0회<br>
+  근무 태도: ★★★★☆<br>
+  재고용 의사: O</div>
+
+  <div class="record" style="border-bottom:none;"><b>투썸플레이스 숭실대점</b><br>
+  시간 준수율: 95%<br>
+  무단 결근: 1회<br>
+  근무 태도: ★★★☆☆<br>
+  재고용 의사: X</div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([37.498,126.951],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);
+
+const places = [
+{name:'건강 온누리약국', lat:37.496601, lon:126.939364, contract:'O', pay:4, boss:5},
+{name:'신정닭발', lat:37.4972, lon:126.9400, contract:'X', pay:5, boss:3},
+{name:'복호두 동작구청점', lat:37.4981, lon:126.9418, contract:'O', pay:5, boss:5},
+{name:'부원', lat:37.4980, lon:126.9416, contract:'O', pay:5, boss:5},
+{name:'처갓집 양념치킨 상도점', lat:37.4977, lon:126.9412, contract:'X', pay:4, boss:4},
+{name:'신짱스시 본점', lat:37.4983, lon:126.9423, contract:'O', pay:3, boss:3},
+{name:'샐러다 장승배기역점', lat:37.5039, lon:126.9392, contract:'O', pay:5, boss:5},
+{name:'브레드제이본점', lat:37.4970, lon:126.9387, contract:'O', pay:4, boss:4},
+{name:'호랑이초밥 상도점', lat:37.4964, lon:126.9380, contract:'X', pay:3, boss:3},
+{name:'상도생고기', lat:37.4971, lon:126.9393, contract:'O', pay:5, boss:5},
+{name:'맥도날드 숭실대점', lat:37.4963, lon:126.9571, contract:'O', pay:5, boss:4},
+{name:'씨유 동작코스모스점', lat:37.4959, lon:126.9536, contract:'X', pay:5, boss:3},
+{name:'올리브영 숭실대입구역점', lat:37.4967, lon:126.9576, contract:'O', pay:5, boss:4},
+{name:'피자스쿨 숭실대점', lat:37.4966, lon:126.9573, contract:'O', pay:3, boss:5},
+{name:'베스킨라빈스 숭실대점', lat:37.4969, lon:126.9579, contract:'O', pay:3, boss:2},
+{name:'써브웨이 숭실대점', lat:37.4962, lon:126.9566, contract:'O', pay:4, boss:3},
+{name:'투썸플레이스 숭실대점', lat:37.4960, lon:126.9562, contract:'O', pay:3, boss:3},
+{name:'불타는 소금구이 상도', lat:37.4956, lon:126.9547, contract:'O', pay:4, boss:5},
+{name:'정마트', lat:37.4952, lon:126.9539, contract:'X', pay:2, boss:2},
+{name:'기절초풍 왕순대 상도직영점', lat:37.4958, lon:126.9554, contract:'O', pay:4, boss:4},
+{name:'파리바게트 상도4동점', lat:37.5003, lon:126.9421, contract:'O', pay:4, boss:4},
+{name:'GS25 상도초교점', lat:37.5011, lon:126.9436, contract:'X', pay:3, boss:3},
+{name:'역전할머니맥주 장승배기점', lat:37.5036, lon:126.9400, contract:'O', pay:5, boss:4},
+{name:'빽다방 신상도초교점', lat:37.5016, lon:126.9443, contract:'O', pay:4, boss:5},
+{name:'하루엔소쿠 상도점', lat:37.5013, lon:126.9439, contract:'X', pay:4, boss:5},
+{name:'한방통닭구이', lat:37.5019, lon:126.9446, contract:'X', pay:3, boss:5},
+{name:'데일리프룻 상도점', lat:37.5009, lon:126.9433, contract:'X', pay:5, boss:4},
+{name:'BHC 치킨 상도점', lat:37.5023, lon:126.9451, contract:'O', pay:4, boss:4},
+{name:'동작마트', lat:37.5006, lon:126.9429, contract:'X', pay:3, boss:3},
+{name:'해피페페', lat:37.5026, lon:126.9456, contract:'X', pay:5, boss:5}
+];
+
+places.forEach(place => {
+    const marker = L.marker([place.lat, place.lon]).addTo(map);
+
+    marker.bindPopup(`
+    <div class="info">
+    <div class="title">${place.name}</div>
+    <div><b>근로계약:</b> <span class="${place.contract==='O'?'contract-o':'contract-x'}">${place.contract}</span></div>
+    <div><b>급여:</b> ${"★".repeat(place.pay)}</div>
+    <div><b>사장님 태도:</b> ${"★".repeat(place.boss)}</div>
+    </div>
+    `);
+});
+</script>
+</body>
+</html>
